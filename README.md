@@ -140,7 +140,7 @@ token; needs `xz`), and then reports, via `lake build --no-build`, the modules t
 to date: normally only the modules changed on the current branch, which `lake build` then
 rebuilds. Rerunning it is cheap. If the branch changed `lake-manifest.json` or `lean-toolchain`,
 the newest release is used with a warning, and dependencies at other revisions are rebuilt.
-Packages that `lake build` never compiles (e.g. `heights`) are not in the cache. See the
+Packages that `lake build` never compiles, if any, are listed as `notbuilt` and are not in the cache. See the
 comment at the top of the script for options.
 
 ## Validation
