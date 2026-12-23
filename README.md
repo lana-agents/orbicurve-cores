@@ -123,6 +123,26 @@ lake build                               # build the library
 lake exe mk_all --lib OrbicurveCores --git   # regenerate the root module after adding files
 ```
 
+### For agents: fast local builds
+
+`lake exe cache get` only covers Mathlib; compiling the other dependencies (`pi1`, `oka`, ...)
+from source is slow. After every successful build of `main`, CI publishes the remaining build
+outputs (this repository and its non-Mathlib dependencies) as the public release
+`lake-cache-<key>`, where the key hashes `lake-manifest.json` and `lean-toolchain`. Instead of
+`lake exe cache get`, run
+
+```bash
+scripts/fetch-lake-cache.sh
+```
+
+It runs `lake exe cache get`, downloads and extracts the matching release with `curl` (no
+token; needs `xz`), and then reports, via `lake build --no-build`, the modules that are not up
+to date: normally only the modules changed on the current branch, which `lake build` then
+rebuilds. Rerunning it is cheap. If the branch changed `lake-manifest.json` or `lean-toolchain`,
+the newest release is used with a warning, and dependencies at other revisions are rebuilt.
+Packages that `lake build` never compiles (e.g. `heights`) are not in the cache. See the
+comment at the top of the script for options.
+
 ## Validation
 
 `.orchestra/` tells the agent harness how to prepare the environment and how to
